@@ -220,7 +220,7 @@ function linkWa(d) {
   const baris = [
     "Halo kak, aku mau pesan Jago Ngonten.",
     "",
-    "Paket: " + paket + " (3D Stick + 36 style bonus)",
+    "Paket: " + paket + " (3D Stick + 36 style bonus + 90 skill Animasi viral + course video materi pelajaran)",
   ];
   if (kom) baris.push("Termasuk: Dapat skill baru terus + Join komunitas (dibimbing sampai video pertama jadi)");
   else if (bump.checked) baris.push("Tambahan: Dapat skill baru terus (+" + rupiah(BUMP()) + ")");
