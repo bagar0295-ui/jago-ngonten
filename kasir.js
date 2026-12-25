@@ -244,8 +244,8 @@ form.addEventListener("submit", (e) => {
   $$(".co-nama", dlg).forEach((el) => (el.textContent = d.nama.split(" ")[0]));
   $$(".co-total", dlg).forEach((el) => (el.textContent = rupiah(total())));
   step("wa");
-  // Dibuka dari ketukan pembeli sendiri, jadi tidak diblokir popup. Kalau tetap diblokir, tombol "Buka lagi chat WhatsApp" di langkah ini yang dipakai.
-  window.open(pesanWa, "_blank", "noopener");
+  // Pindah di tab yang sama: window.open tab baru mental/diblokir di Chrome tablet & browser dalam aplikasi.
+  location.href = pesanWa;
 });
 
 // Langkah konfirmasi: buka lagi chat, atau balik ganti paket/data.
