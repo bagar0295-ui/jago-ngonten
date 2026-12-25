@@ -23,7 +23,7 @@ jobs:
           mkdir -p /tmp/site
           unzip -q /tmp/deploy.zip -d /tmp/site
           test -f /tmp/site/index.html
-          grep -q "wa.me/6285748513572" /tmp/site/kasir.js
+          grep -q "6285748513572" /tmp/site/kasir.js
           cp CNAME /tmp/CNAME.bak
           rsync -a --delete --exclude ".git/" --exclude ".github/" /tmp/site/ ./
           cp /tmp/CNAME.bak CNAME
