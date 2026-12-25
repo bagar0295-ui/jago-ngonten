@@ -15,9 +15,9 @@ const isian = ["nama", "email", "wa"].map((k) => form.elements[k]);
 const NAIK = Date.parse("2027-01-01T00:00:00+07:00");
 const rupiah = (n) => "Rp" + String(Math.round(+n)).replace(/\B(?=(\d{3})+$)/g, "."); // tanpa toLocaleString: pemakaian pertamanya memuat data bahasa, ±80 ms di HP lambat
 const promo = () => Date.now() < NAIK;
-const HARGA = () => (promo() ? 199000 : 349000), BUMP = () => (promo() ? 50000 : 150000);
+const HARGA = () => (promo() ? 149000 : 349000), BUMP = () => (promo() ? 50000 : 150000);
 let kom = false; // paket: false = Skill Aja, true = Skill + Komunitas (style baru selamanya sudah termasuk, jadi tanpa centang tambahan)
-const KOM = () => (promo() ? 299000 : 549000);
+const KOM = () => (promo() ? 249000 : 549000);
 const total = () => (kom ? KOM() : HARGA() + (bump.checked ? BUMP() : 0));
 const pilih = (k, gaya) => { kom = k; bump.checked = k || gaya; hitung(); };
 const selisihKom = () => KOM() - HARGA() - BUMP();
