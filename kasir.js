@@ -226,7 +226,7 @@ function linkWa(d) {
   else if (bump.checked) baris.push("Tambahan: Dapat skill baru terus (+" + rupiah(BUMP()) + ")");
   baris.push("Total: " + rupiah(total()), "", "Nama: " + d.nama, "Email: " + d.email, "No. WhatsApp: " + d.wa, "",
     "Mohon dipandu cara bayarnya ya kak. Terima kasih!");
-  return "https://wa.me/" + WA_ADMIN + "?text=" + encodeURIComponent(baris.join("\n"));
+  return "https://api.whatsapp.com/send?phone=" + WA_ADMIN + "&text=" + encodeURIComponent(baris.join("\n"));
 }
 
 form.addEventListener("submit", (e) => {
