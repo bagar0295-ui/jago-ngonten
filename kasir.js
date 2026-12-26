@@ -16,7 +16,7 @@ const NAIK = Date.parse("2027-01-01T00:00:00+07:00");
 const rupiah = (n) => "Rp" + String(Math.round(+n)).replace(/\B(?=(\d{3})+$)/g, "."); // tanpa toLocaleString: pemakaian pertamanya memuat data bahasa, ±80 ms di HP lambat
 const promo = () => Date.now() < NAIK;
 const HARGA = () => (promo() ? 119000 : 349000), BUMP = () => (promo() ? 50000 : 150000);
-let kom = false; // paket: false = Skill Aja, true = Skill + Komunitas (style baru selamanya sudah termasuk, jadi tanpa centang tambahan)
+let kom = false; // paket: false = Skill Aja, true = Skill + Private Mentoring (style baru selamanya sudah termasuk, jadi tanpa centang tambahan)
 const KOM = () => (promo() ? 219000 : 549000);
 const total = () => (kom ? KOM() : HARGA() + (bump.checked ? BUMP() : 0));
 const pilih = (k, gaya) => { kom = k; bump.checked = k || gaya; hitung(); };
@@ -38,7 +38,7 @@ function hitung() {
   // Rincian selalu terlihat di atas tombol bayar, supaya tambahan yang tercentang tidak terlewat.
   const rb = (n) => n / 1000 + "rb";
   $("#coRinci").innerHTML = bump.checked
-    ? `<span>${rb(HARGA())} + skill baru ${rb(BUMP())}${kom ? ` + komunitas ${rb(selisihKom())}` : ""}</span><button type="button" id="coLepas" aria-label="Hapus semua tambahan">Hapus</button>`
+    ? `<span>${rb(HARGA())} + skill baru ${rb(BUMP())}${kom ? ` + private mentoring ${rb(selisihKom())}` : ""}</span><button type="button" id="coLepas" aria-label="Hapus semua tambahan">Hapus</button>`
     : "";
   const lepas = $("#coLepas");
   if (lepas) lepas.onclick = () => pilih(false, false);
@@ -216,13 +216,13 @@ isian.forEach((i, n) => {
 
 const WA_ADMIN = "6285748513572"; // 085748513572
 function linkWa(d) {
-  const paket = kom ? "Skill + Komunitas" : "Skill Aja";
+  const paket = kom ? "Skill + Private Mentoring" : "Skill Aja";
   const baris = [
     "Halo kak, aku mau pesan Jago Ngonten.",
     "",
     "Paket: " + paket + " (3D Stick + 36 style bonus + 90 skill Animasi viral + course video materi pelajaran)",
   ];
-  if (kom) baris.push("Termasuk: Dapat skill baru terus + Join komunitas (dibimbing sampai video pertama jadi)");
+  if (kom) baris.push("Termasuk: Dapat skill baru terus + Private mentoring (dibimbing sampai video pertama jadi)");
   else if (bump.checked) baris.push("Tambahan: Dapat skill baru terus (+" + rupiah(BUMP()) + ")");
   baris.push("Total: " + rupiah(total()), "", "Nama: " + d.nama, "Email: " + d.email, "No. WhatsApp: " + d.wa, "",
     "Mohon dipandu cara bayarnya ya kak. Terima kasih!");
