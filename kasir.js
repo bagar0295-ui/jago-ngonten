@@ -17,7 +17,7 @@ const rupiah = (n) => "Rp" + String(Math.round(+n)).replace(/\B(?=(\d{3})+$)/g, 
 const promo = () => Date.now() < NAIK;
 const HARGA = () => (promo() ? 119000 : 349000), BUMP = () => (promo() ? 50000 : 150000);
 let kom = false; // paket: false = Skill Aja, true = Skill + Komunitas (style baru selamanya sudah termasuk, jadi tanpa centang tambahan)
-const KOM = () => (promo() ? 249000 : 549000);
+const KOM = () => (promo() ? 219000 : 549000);
 const total = () => (kom ? KOM() : HARGA() + (bump.checked ? BUMP() : 0));
 const pilih = (k, gaya) => { kom = k; bump.checked = k || gaya; hitung(); };
 const selisihKom = () => KOM() - HARGA() - BUMP();
