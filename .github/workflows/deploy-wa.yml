@@ -1,8 +1,5 @@
 name: Deploy Jago Ngonten WA
 on:
-  push:
-    paths:
-      - ".github/workflows/deploy-wa.yml"
   workflow_dispatch:
 permissions:
   contents: write
@@ -11,17 +8,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download deploy package and replace site
+      - name: Download deploy packages and replace site
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          asset_id=$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate --jq '[.[] | select(.tag_name=="deploy-2026-12-25-wa") | .assets[] | select(.name=="jago-ngonten-baru-deploy.zip") | .id][0]')
-          test -n "$asset_id" && test "$asset_id" != "null"
-          gh api -H "Accept: application/octet-stream" "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}" > /tmp/deploy.zip
-          ls -lh /tmp/deploy.zip
-          mkdir -p /tmp/site
-          unzip -q /tmp/deploy.zip -d /tmp/site
+          mkdir -p /tmp/site /tmp/zips
+          gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate --jq '[.[] | select(.tag_name=="deploy-2026-12-25-wa") | .assets[] | select(.name|endswith(".zip")) | "\(.id) \(.name)"][]' > /tmp/assets.txt
+          cat /tmp/assets.txt
+          test -s /tmp/assets.txt
+          while read -r asset_id asset_name; do
+            gh api -H "Accept: application/octet-stream" "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}" > "/tmp/zips/${asset_name}"
+            ls -lh "/tmp/zips/${asset_name}"
+            unzip -q -o "/tmp/zips/${asset_name}" -d /tmp/site
+          done < /tmp/assets.txt
           test -f /tmp/site/index.html
           grep -q "6285748513572" /tmp/site/kasir.js
           cp CNAME /tmp/CNAME.bak
@@ -31,5 +31,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Rombak web Jago Ngonten closing WhatsApp"
+          git commit -m "Deploy web Jago Ngonten + galeri 75 video lama"
           git push
