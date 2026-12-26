@@ -4,9 +4,9 @@ const jalur=document.getElementById("etJalur");if(!jalur)return;
 const css=document.createElement("style");css.textContent=`
 .et-jalur .gl-label{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;border-radius:0 0 11px 11px;background:linear-gradient(transparent,rgba(3,14,40,.88));color:#fff;font:800 12.5px/1.25 var(--bd,sans-serif);text-align:left;pointer-events:none}
 .et-jalur .gl-label small{display:block;font-weight:700;opacity:.85}
-#glLayar{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(3,14,40,.92);padding:18px}
-#glLayar.buka{display:flex}
-#glLayar .gl-kotak{width:min(430px,100%);max-height:92dvh;display:flex;flex-direction:column;gap:10px}
+#glLayar{position:fixed;left:0;top:0;width:100vw;width:100dvw;height:100vh;height:100dvh;inset:0;margin:0;z-index:9999;display:none;place-items:center;background:rgba(3,14,40,.92);padding:18px;box-sizing:border-box}
+#glLayar.buka{display:grid}
+#glLayar .gl-kotak{margin:auto;justify-self:center;align-self:center;width:min(430px,100%);max-height:92dvh;display:flex;flex-direction:column;gap:10px}
 #glLayar video{width:100%;max-height:76dvh;border-radius:16px;background:#000;box-shadow:0 0 0 3px #fffdf6}
 #glLayar .gl-judul{color:#fff;font:800 17px/1.3 var(--bd,sans-serif);display:flex;justify-content:space-between;align-items:center;gap:12px}
 #glLayar .gl-tutup{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#ffd21f;color:#0b1c33;font-size:22px;font-weight:900;cursor:pointer}
@@ -27,7 +27,53 @@ for(const v of DATA){
  const lab=document.createElement("span");lab.className="gl-label";lab.textContent=v.t;
  if(v.d){const s=document.createElement("small");s.textContent=v.d;lab.append(s)}
  b.append(img,lab);li.append(b);
- b.addEventListener("click",()=>{judul.textContent=v.t+(v.d?" \u00b7 "+v.d:"");vid.src=v.f;layar.classList.add("buka");vid.play().catch(()=>{})});
+ b.addEventListener("click",()=>{b.classList.remove("arus");b.classList.remove("ayun");void b.offsetWidth;b.classList.add("ayun");document.body.append(layar);judul.textContent=v.t+(v.d?" \u00b7 "+v.d:"");vid.src=v.f;layar.classList.add("buka");vid.play().catch(()=>{})});
  if(kosong)jalur.insertBefore(li,kosong);else jalur.append(li);
+}
+
+/* Ayun kartu galeri: fisika sama persis kartu adegan asli */
+const tali=jalur.closest(".et-tali")||jalur.parentElement;
+const kartu=[...jalur.querySelectorAll("button[data-galeri]")].map((b,i)=>({b,a:0,v:0,k:.85+((i*37)%10)/30}));
+let arusAktif=false,raf=0,scrollTerakhir=tali?tali.scrollLeft:0,scrollPrev=scrollTerakhir,waktuPrev=0;
+const jepit=(x,m)=>Math.max(-m,Math.min(m,x));
+function langkah(now){
+ const dt=Math.min((now-waktuPrev)/1000,.033)||.008;
+ const target=jepit((scrollPrev-scrollTerakhir)/dt*.013,16);
+ waktuPrev=now;scrollPrev=scrollTerakhir;
+ let jalan=Math.abs(target)>.1;
+ const lebarTali=tali?tali.clientWidth:innerWidth;
+ for(const c of kartu){
+  const r=c.b.getBoundingClientRect();
+  const terlihat=r.right>-80&&r.left<innerWidth+80;
+  if(!terlihat&&!c.a)continue;
+  c.v+=((target-c.a)*150*c.k-c.v*4.2)*dt;
+  c.a+=c.v*dt;
+  if(!terlihat||(Math.abs(c.a)<.12&&Math.abs(c.v)<1.6&&!target)){c.a=c.v=0}
+  else jalan=true;
+  c.b.style.rotate=c.a?c.a.toFixed(2)+"deg":"";
+ }
+ raf=jalan?requestAnimationFrame(langkah):0;
+}
+function mulaiAyun(){
+ if(arusAktif){arusAktif=false;for(const c of kartu)if(c.b.classList.contains("arus")){c.a=parseFloat(getComputedStyle(c.b).rotate)||0;c.b.classList.remove("arus")}}
+ if(!raf){waktuPrev=performance.now();scrollPrev=scrollTerakhir;raf=requestAnimationFrame(langkah)}
+}
+if(tali)tali.addEventListener("scroll",()=>{scrollTerakhir=tali.scrollLeft;mulaiAyun()},{passive:true});
+for(const c of kartu){
+ let awal=null;
+ c.b.addEventListener("pointerenter",e=>awal=[e.clientX,e.clientY]);
+ c.b.addEventListener("pointermove",e=>{
+  if(!awal||(e.clientX===awal[0]&&e.clientY===awal[1]))return;
+  const dorong=jepit((e.clientX-awal[0])*11,100);awal=null;
+  c.v-=Math.abs(dorong)<50?(dorong<0?-50:50):dorong;mulaiAyun();
+ },{passive:true});
+ c.b.addEventListener("animationend",()=>c.b.classList.remove("ayun"));
+}
+if("IntersectionObserver" in window&&tali){
+ const io=new IntersectionObserver(es=>{
+  let n=0;
+  for(const e of es){if(e.isIntersecting){const b=e.target;b.style.setProperty("--j",(.06+(n++)*.095)+"s");arusAktif=true;b.classList.add("arus");io.unobserve(b);setTimeout(()=>{b.classList.remove("arus");arusAktif=false},2600)}}
+ },{root:tali,threshold:.35});
+ kartu.forEach(c=>io.observe(c.b));
 }
 })();
