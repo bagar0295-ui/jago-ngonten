@@ -4,21 +4,27 @@ const jalur=document.getElementById("etJalur");if(!jalur)return;
 const css=document.createElement("style");css.textContent=`
 .et-jalur .gl-label{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;border-radius:0 0 11px 11px;background:linear-gradient(transparent,rgba(3,14,40,.88));color:#fff;font:800 12.5px/1.25 var(--bd,sans-serif);text-align:left;pointer-events:none}
 .et-jalur .gl-label small{display:block;font-weight:700;opacity:.85}
-#glLayar{position:fixed;left:0;top:0;width:100vw;width:100dvw;height:100vh;height:100dvh;inset:0;margin:0;z-index:9999;display:none;place-items:center;background:rgba(3,14,40,.92);padding:18px;box-sizing:border-box}
-#glLayar.buka{display:grid}
-#glLayar .gl-kotak{margin:auto;justify-self:center;align-self:center;width:min(430px,100%);max-height:92dvh;display:flex;flex-direction:column;gap:10px}
-#glLayar video{width:100%;max-height:76dvh;border-radius:16px;background:#000;box-shadow:0 0 0 3px #fffdf6}
-#glLayar .gl-judul{color:#fff;font:800 17px/1.3 var(--bd,sans-serif);display:flex;justify-content:space-between;align-items:center;gap:12px}
+#glLayar{border:0;padding:0;margin:auto;background:transparent;max-width:none;max-height:none;width:fit-content;height:fit-content;overflow:visible;color:#fff}
+#glLayar::backdrop{background:rgba(3,14,40,.92)}
+#glLayar .gl-kotak{margin:auto;width:min(430px,92vw);max-height:92dvh;display:flex;flex-direction:column;gap:10px}
+#glLayar video{width:100%;height:auto;max-height:78dvh;display:block;border-radius:16px;background:#000;box-shadow:0 0 0 3px #fffdf6}
+#glLayar .gl-judul{color:#fff;font:800 17px/1.3 var(--bd,sans-serif);display:flex;justify-content:space-between;align-items:center;gap:12px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 #glLayar .gl-tutup{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#ffd21f;color:#0b1c33;font-size:22px;font-weight:900;cursor:pointer}
 `;document.head.append(css);
-const layar=document.createElement("div");layar.id="glLayar";layar.setAttribute("role","dialog");layar.setAttribute("aria-modal","true");
+const layar=document.createElement("dialog");layar.id="glLayar";layar.setAttribute("aria-label","Pemutar video galeri");
 layar.innerHTML='<div class="gl-kotak"><div class="gl-judul"><span></span><button class="gl-tutup" type="button" aria-label="Tutup">\u00d7</button></div><video controls playsinline preload="none"></video></div>';
 document.body.append(layar);
 const vid=layar.querySelector("video"),judul=layar.querySelector(".gl-judul span");
-const tutup=()=>{vid.pause();vid.removeAttribute("src");vid.load();layar.classList.remove("buka")};
+const kotak=layar.querySelector(".gl-kotak");
+const tutup=()=>{if(layar.open)layar.close()};
+layar.addEventListener("close",()=>{vid.pause();vid.removeAttribute("src");vid.removeAttribute("poster");vid.load()});
 layar.querySelector(".gl-tutup").addEventListener("click",tutup);
-layar.addEventListener("click",e=>{if(e.target===layar)tutup()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&layar.classList.contains("buka"))tutup()});
+layar.addEventListener("click",e=>{const r=kotak.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)tutup()});
+vid.addEventListener("loadedmetadata",()=>{
+ const rasio=vid.videoWidth&&vid.videoHeight?vid.videoWidth/vid.videoHeight:9/16;
+ const lebar=Math.min(innerWidth*.92,innerHeight*.78*rasio,1000);
+ kotak.style.width=Math.max(240,Math.round(lebar))+"px";
+});
 const kosong=jalur.querySelector(".et-kosong");
 for(const v of DATA){
  const li=document.createElement("li");
@@ -27,7 +33,7 @@ for(const v of DATA){
  const lab=document.createElement("span");lab.className="gl-label";lab.textContent=v.t;
  if(v.d){const s=document.createElement("small");s.textContent=v.d;lab.append(s)}
  b.append(img,lab);li.append(b);
- b.addEventListener("click",()=>{b.classList.remove("arus");b.classList.remove("ayun");void b.offsetWidth;b.classList.add("ayun");document.body.append(layar);judul.textContent=v.t+(v.d?" \u00b7 "+v.d:"");vid.src=v.f;layar.classList.add("buka");vid.play().catch(()=>{})});
+ b.addEventListener("click",()=>{b.classList.remove("arus");b.classList.remove("ayun");void b.offsetWidth;b.classList.add("ayun");judul.textContent=v.t+(v.d?" \u00b7 "+v.d:"");kotak.style.width="";vid.poster=v.p;vid.src=v.f;if(!layar.open)layar.showModal();vid.play().catch(()=>{})});
  if(kosong)jalur.insertBefore(li,kosong);else jalur.append(li);
 }
 
