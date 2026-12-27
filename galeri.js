@@ -5,7 +5,7 @@ const panggung=document.getElementById("etLayar");
 const css=document.createElement("style");css.textContent=`
 .et-jalur .gl-label{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;border-radius:0 0 11px 11px;background:linear-gradient(transparent,rgba(3,14,40,.88));color:#fff;font:800 12.5px/1.25 var(--bd,sans-serif);text-align:left;pointer-events:none}
 .et-jalur .gl-label small{display:block;font-weight:700;opacity:.85}
-#etLayar .gl-video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;background:#000;opacity:0;pointer-events:none;z-index:3}
+#etLayar .gl-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;background:#000;opacity:0;pointer-events:none;z-index:3}
 #etLayar .gl-video.gl-aktif{opacity:1}
 #etLayar .gl-judul{position:absolute;left:12px;bottom:12px;z-index:5;max-width:calc(100% - 24px);padding:6px 12px;border-radius:999px;background:rgba(3,14,40,.78);color:#fff;font:800 13px/1.3 var(--bd,sans-serif);pointer-events:none;opacity:0;transition:opacity .2s}
 #etLayar .gl-judul.gl-aktif{opacity:1}
